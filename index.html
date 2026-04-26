@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Study Star Registry</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #1a6b3a;
+    --green-mid: #2d9653;
+    --green-light: #e8f5ee;
+    --surface: #ffffff;
+    --bg: #f0f4f1;
+    --border: rgba(0,0,0,0.08);
+    --border-md: rgba(0,0,0,0.14);
+    --text: #111827;
+    --muted: #6b7280;
+    --danger-bg: #fef2f2;
+    --danger: #dc2626;
+    --danger-border: rgba(220,38,38,0.25);
+    --radius: 12px;
+    --radius-lg: 18px;
+  }
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  .shell {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding-bottom: 30px;
+  }
+  .header {
+    background: var(--green);
+    padding: 32px 22px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: 20px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.14);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+  .badge svg { width: 11px; height: 11px; flex-shrink: 0; }
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: white;
+    line-height: 1.15;
+    margin-bottom: 6px;
+  }
+  .header-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+  }
+  .card {
+    background: var(--surface);
+    margin: -16px 14px 14px;
+    border-radius: var(--radius-lg);
+    border: 0.5px solid var(--border);
+    padding: 22px 20px;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .date-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .date-item {
+    background: var(--bg);
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border);
+    padding: 10px 12px;
+  }
+  .date-item-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+    font-weight: 500;
+  }
+  .date-item-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green);
+  }
+  .divider {
+    border: none;
+    border-top: 0.5px solid var(--border);
+    margin: 18px 0;
+  }
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--green);
+    margin-bottom: 12px;
+  }
+  .field { margin-bottom: 14px; }
+  .field-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: block;
+    font-weight: 500;
+  }
+  .field-input {
+    width: 100%;
+    height: 48px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-md);
+    background: var(--bg);
+    padding: 0 14px;
+    font-size: 15px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field-input:focus {
+    border-color: var(--green-mid);
+    box-shadow: 0 0 0 3px rgba(45,150,83,0.1);
+    background: #fff;
+  }
+  .field-textarea {
+    width: 100%;
+    min-height: 90px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-md);
+    background: var(--bg);
+    padding: 12px 14px;
+    font-size: 15px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    -webkit-appearance: none;
+    appearance: none;
+    line-height: 1.5;
+  }
+  .field-textarea:focus {
+    border-color: var(--green-mid);
+    box-shadow: 0 0 0 3px rgba(45,150,83,0.1);
+    background: #fff;
+  }
+  .row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .amt-wrap { position: relative; }
+  .amt-prefix {
+    position: absolute;
+    left: 14px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 15px;
+    color: var(--muted);
+    pointer-events: none;
+    font-weight: 500;
+  }
+  .amt-wrap .field-input { padding-left: 26px; }
+  .submit-btn {
+    width: 100%;
+    height: 54px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--green);
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 20px;
+    transition: background 0.15s, transform 0.1s;
+    letter-spacing: 0.2px;
+  }
+  .submit-btn:hover { background: #145c31; }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { background: #9ca3af; cursor: not-allowed; transform: none; }
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2.5px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .toast {
+    margin: 0 14px 16px;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    display: none;
+    line-height: 1.5;
+  }
+  .toast.ok {
+    background: var(--green-light);
+    color: var(--green);
+    border: 0.5px solid rgba(45,150,83,0.3);
+  }
+  .toast.err {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 0.5px solid var(--danger-border);
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="header">
+    <div class="badge">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      Study Star Registry
+    </div>
+    <div class="header-title">Award a Study Star</div>
+    <div class="header-sub">Record student achievement instantly</div>
+  </div>
+
+  <div class="card">
+
+    <div class="date-row">
+      <div class="date-item">
+        <div class="date-item-label">📅 Date</div>
+        <div class="date-item-value" id="disp-date">—</div>
+      </div>
+      <div class="date-item">
+        <div class="date-item-label">⏳ Expiry</div>
+        <div class="date-item-value" id="disp-exp">—</div>
+      </div>
+    </div>
+
+    <hr class="divider">
+    <div class="section-label">Student info</div>
+
+    <div class="field">
+      <label class="field-label">Student name</label>
+      <input class="field-input" id="f-name" type="text" placeholder="Full name" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label class="field-label">Class</label>
+        <input class="field-input" id="f-class" type="text" placeholder="e.g. 9">
+      </div>
+      <div class="field">
+        <label class="field-label">Amount</label>
+        <div class="amt-wrap">
+          <span class="amt-prefix">#</span>
+          <input class="field-input" id="f-amount" type="number" placeholder="0" min="0" inputmode="numeric">
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Reason</label>
+      <textarea class="field-textarea" id="f-reason" placeholder="Enter reason for awarding the star..."></textarea>
+    </div>
+
+    <hr class="divider">
+    <div class="section-label">Teacher info</div>
+
+    <div class="row2">
+      <div class="field">
+        <label class="field-label">Teacher name</label>
+        <input class="field-input" id="f-teacher" type="text" placeholder="Name">
+      </div>
+      <div class="field">
+        <label class="field-label">Subject</label>
+        <input class="field-input" id="f-subject" type="text" placeholder="Subject">
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submit-btn" onclick="submitForm()">
+      <span id="btn-text">Submit Award</span>
+      <div class="spinner" id="spinner"></div>
+    </button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJl0AmHxG57H9xFNzjIa0F9ADraK4Ealuyh_jPW0S-PbMOK6pDcM7DzSgU2quXeaqbJA/exec";
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function getToday() {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  }
+  function getExpiry() {
+    const d = new Date();
+    d.setMonth(d.getMonth() + 6);
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  }
+  function getTimestamp() {
+    const d = new Date();
+    return `${getToday()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  document.getElementById('disp-date').textContent = getToday();
+  document.getElementById('disp-exp').textContent = getExpiry();
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type}`;
+    t.style.display = 'block';
+    if (type === 'ok') setTimeout(() => { t.style.display = 'none'; }, 4500);
+  }
+
+  function setLoading(v) {
+    document.getElementById('btn-text').style.display = v ? 'none' : '';
+    document.getElementById('spinner').style.display = v ? 'block' : 'none';
+    document.getElementById('submit-btn').disabled = v;
+  }
+
+  function resetForm() {
+    ['f-name','f-class','f-amount','f-teacher','f-subject','f-reason'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+  }
+
+  async function submitForm() {
+    const name    = document.getElementById('f-name').value.trim();
+    const cls     = document.getElementById('f-class').value.trim();
+    const amount  = document.getElementById('f-amount').value.trim();
+    const reason  = document.getElementById('f-reason').value.trim();
+    const teacher = document.getElementById('f-teacher').value.trim();
+    const subject = document.getElementById('f-subject').value.trim();
+
+    if (!name || !cls || !amount || !reason || !teacher || !subject) {
+      showToast('Please fill in all required fields.', 'err');
+      return;
+    }
+
+    setLoading(true);
+    document.getElementById('toast').style.display = 'none';
+
+    const payload = {
+      timestamp:    getTimestamp(),
+      date:         getToday(),
+      student_name: name,
+      class:        cls,
+      star_type:    'normal_star',
+      amount:       Number(amount),
+      reason:       reason,
+      expiry_date:  getExpiry(),
+      active:       'active',
+      teacher_name: teacher,
+      subject:      subject
+    };
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      showToast('⭐ Star awarded successfully! Row added to sheet.', 'ok');
+      resetForm();
+    } catch (e) {
+      showToast('Network error. Please check your connection.', 'err');
+    } finally {
+      setLoading(false);
+    }
+  }
+</script>
+</body>
+</html>
